@@ -33,7 +33,7 @@ export function transformText(text, transformationId) {
             throw new Error(`Transformation with id=${transformationId} is unknown and could not be processed.`);
     }
 
-    if (!output) {
+    if (output == null) {
         console.error(`Error while transforming text with id=${transformationId}. Skipping…`);
     }
     return output;
@@ -73,8 +73,7 @@ export function getTransformationType(transformationId) {
 function capitalizeEachWord(text) {
     return Array.from(segmenterWord.segment(text), ({ segment, isWordLike }) => {
         if (isWordLike) {
-            const [head, ...tail] = segment;
-            return head.toLocaleUpperCase() + tail.join("");
+            return segment.toLocaleLowerCase().replace(/\p{Cased}\p{M}*/u, (match) => match.toLocaleUpperCase());
         }
         return segment;
     }).join("");
@@ -88,15 +87,7 @@ function capitalizeEachWord(text) {
  */
 function sentenceCase(text) {
     return Array.from(segmenterSentence.segment(text), ({ segment }) => {
-        let found = false;
-        return Array.from(segmenterWord.segment(segment), ({ segment, isWordLike }) => {
-            if (!found && isWordLike) {
-                found = true;
-                const [head, ...tail] = segment;
-                return head.toLocaleUpperCase() + tail.join("");
-            }
-            return segment;
-        }).join("");
+        return segment.toLocaleLowerCase().replace(/\p{Cased}\p{M}*/u, (match) => match.toLocaleUpperCase());
     }).join("");
 }
 
@@ -117,9 +108,9 @@ function changeFont(text, chosenFont) {
     }
     let output = "";
 
-    for (let letter of text) {
+    for (let letter of text.normalize("NFD")) {
         const code = letter.codePointAt(0);
-        if (code >= 32 && code <= 127) {
+        if (code >= 0x20 && code < 0x7F) {
             if (font.length === 95) {
                 letter = font[code - " ".codePointAt(0)];
             } else if (letter >= "A" && letter <= "Z") {
@@ -141,7 +132,7 @@ function changeFont(text, chosenFont) {
         output += letter;
     }
 
-    return output;
+    return output.normalize();
 }
 
 /**
@@ -158,7 +149,13 @@ function changeFormat(text, chosenFormat) {
         throw new Error(`Format ${chosenFormat} could not be processed.`);
     }
 
-    return Array.from(segmenter.segment(text), ({ segment }) => segment + format).join("");
+    return Array.from(segmenter.segment(text), ({ segment }) => {
+        // \p{Control}\p{Format}\p{Line_Separator}\p{Paragraph_Separator}
+        if (/^[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u.test(segment)) {
+            return segment;
+        }
+        return segment + format;
+    }).join("");
 }
 
 /**
@@ -168,21 +165,17 @@ function changeFormat(text, chosenFormat) {
  * @returns {string}
  */
 function toggleCase(atext) {
-    let output = "";
-
-    for (let letter of atext) {
+    return Array.from(segmenter.segment(atext), ({ segment }) => {
         // \p{Changes_When_Uppercased}
-        if (/\p{CWU}/u.test(letter)) {
-            letter = letter.toLocaleUpperCase();
+        if (/\p{CWU}/u.test(segment)) {
+            return segment.toLocaleUpperCase();
         }
         // \p{Changes_When_Lowercased}
-        else if (/\p{CWL}/u.test(letter)) {
-            letter = letter.toLocaleLowerCase();
+        if (/\p{CWL}/u.test(segment)) {
+            return segment.toLocaleLowerCase();
         }
-        output += letter;
-    }
-
-    return output;
+        return segment;
+    }).join("");
 }
 
 /**
@@ -192,11 +185,11 @@ function toggleCase(atext) {
  * @type {Object.<string, function(string): string>}
  */
 const changeCase = Object.freeze({
-    SentenceCase: (str) => sentenceCase(str.toLocaleLowerCase()),
+    SentenceCase: sentenceCase,
     Lowercase: (str) => str.toLocaleLowerCase(),
     Uppercase: (str) => str.toLocaleUpperCase(),
-    CapitalizeEachWord: (str) => capitalizeEachWord(str.toLocaleLowerCase()),
-    ToggleCase: (str) => toggleCase(str)
+    CapitalizeEachWord: capitalizeEachWord,
+    ToggleCase: toggleCase
 });
 
 /**
@@ -207,7 +200,7 @@ const changeCase = Object.freeze({
  */
 function split(str) {
     // \p{Alphabetic} \p{Mark} \p{Decimal_Number} \p{Join_Control}
-    const re = /[^\p{Alpha}\p{M}\p{digit}\p{Join_C}]+/gu;
+    const re = /[^\p{Alpha}\p{M}\p{Nd}\p{Join_C}]+/gu;
     let arr = str.split(/\s+/u).map((x) => x.replaceAll(re, "")).filter(Boolean);
     if (!arr.length || arr.length > 1) {
         return arr;
@@ -225,8 +218,8 @@ function split(str) {
  * @returns {string}
  */
 function camelCase(atext) {
-    const [head, ...tail] = split(atext);
-    return head.toLowerCase() + tail.map(([h, ...t]) => h.toUpperCase() + t.join("").toLowerCase()).join("");
+    const [head = "", ...tail] = split(atext);
+    return head.toLowerCase() + tail.map((x) => x.toLowerCase().replace(/\p{Cased}\p{M}*/u, (match) => match.toUpperCase())).join("");
 }
 
 /**
@@ -236,7 +229,7 @@ function camelCase(atext) {
  * @returns {string}
  */
 function upperCamelCase(atext) {
-    return split(atext).map(([head, ...tail]) => head.toUpperCase() + tail.join("").toLowerCase()).join("");
+    return split(atext).map((x) => x.toLowerCase().replace(/\p{Cased}\p{M}*/u, (match) => match.toUpperCase())).join("");
 }
 
 /**
@@ -266,7 +259,7 @@ function constantCase(atext) {
  * @returns {string}
  */
 function adaCase(atext) {
-    return split(atext).map(([head, ...tail]) => head.toUpperCase() + tail.join("").toLowerCase()).join("_");
+    return split(atext).map((x) => x.toLowerCase().replace(/\p{Cased}\p{M}*/u, (match) => match.toUpperCase())).join("_");
 }
 
 /**
