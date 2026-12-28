@@ -1,11 +1,11 @@
-# Unicodify – Text transformer <img align="right" height="425" width="365" src="assets/screencasts/example.gif">
+# Unicodify – Text transformer
 
 [![Mozilla Add-on version](https://img.shields.io/amo/v/unicodify-text-transformer.svg)](https://addons.mozilla.org/firefox/addon/unicodify-text-transformer/?utm_source=github.com&utm_medium=git&utm_content=badge-version&utm_campaign=github)  
 [![Mozilla Add-on downloads](https://img.shields.io/amo/d/unicodify-text-transformer.svg)](https://addons.mozilla.org/firefox/addon/unicodify-text-transformer/?utm_source=github.com&utm_medium=git&utm_content=badge-downloads&utm_campaign=github)
 [![Mozilla Add-on users](https://img.shields.io/amo/users/unicodify-text-transformer.svg)](https://addons.mozilla.org/firefox/addon/unicodify-text-transformer/?utm_source=github.com&utm_medium=git&utm_content=badge-users&utm_campaign=github)
 [![Mozilla Add-on stars](https://img.shields.io/amo/stars/unicodify-text-transformer.svg)](https://addons.mozilla.org/firefox/addon/unicodify-text-transformer/reviews/?utm_source=github.com&utm_medium=git&utm_content=badge-stars&utm_campaign=github)
 
-<img height="200" width="200" src="assets/header.svg">
+<img height="200" width="200" src="assets/unicodify-icon_optimized.svg" alt="Unicodify icon">
 
 This is a (Firefox, Chromium/Chrome and Thunderbird) add-on (WebExtension) that allows you to autocorrect common text sequences and convert text characters to a look like a special font.
 For instance, it converts quotes like `"these"` to `“these”`, which are typographically correct.
@@ -23,11 +23,9 @@ This extension works with modern Firefox v125 or higher, Chromium/Chrome and Thu
 
 ## In action…
 
-![what shows this screencast description in alt text](assets/screencasts/someThing.gif)
+![Live preview of text transformations in the Firefox context menu](assets/screenshots/textTransformOptionsLivePreviewFirefox.png)
 
-See:
-* [More screencasts](assets/screencasts)
-* [More screenshots](assets/screenshots)
+[More screenshots](assets/screenshots)
 
 ## Features
 * \*Unicode autocorrection as you type:
